@@ -1,0 +1,11 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: devops-lab-api
+  namespace: devops-lab
+spec:
+  to: {kind: Service, name: devops-lab-api}
+  port: {targetPort: 80}
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

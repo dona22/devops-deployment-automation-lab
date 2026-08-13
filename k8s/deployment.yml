@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-lab-api
+  namespace: devops-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: devops-lab-api}
+  template:
+    metadata:
+      labels: {app: devops-lab-api}
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/REPLACE_WITH_GITHUB_USERNAME/devops-deployment-automation-lab:latest
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: devops-lab-config}
+            - secretRef: {name: devops-lab-secret}
+          resources:
+            requests: {cpu: "100m", memory: "128Mi"}
+            limits: {cpu: "500m", memory: "256Mi"}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: 8000}
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/live, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: {drop: ["ALL"]}

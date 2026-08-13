@@ -1,0 +1,26 @@
+---
+- name: Prepare DevOps lab host
+  hosts: devops_lab
+  gather_facts: true
+  vars:
+    lab_dir: "{{ ansible_env.HOME }}/devops-lab-runtime"
+  tasks:
+    - name: Create runtime directory
+      ansible.builtin.file:
+        path: "{{ lab_dir }}"
+        state: directory
+        mode: "0755"
+    - name: Write environment marker
+      ansible.builtin.copy:
+        dest: "{{ lab_dir }}/environment.txt"
+        mode: "0644"
+        content: |
+          managed_by=ansible
+          environment=devops-lab
+          os_family={{ ansible_facts.os_family }}
+    - name: Verify Python
+      ansible.builtin.command: python3 --version
+      register: pyver
+      changed_when: false
+    - ansible.builtin.debug:
+        var: pyver.stdout
